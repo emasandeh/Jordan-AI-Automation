@@ -1,0 +1,14 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "ktt2ekcyA_b6oXOOsWDzA"
+uri = "file://artifacts/jordanai/public/hero-bg.png"
+type = "image"
+title = "futuristic amman cityscape"
+
+[[generated]]
+id = "5W-GWSUXbKVoZhNut33vE"
+uri = "file://artifacts/jordanai/public/abstract-data.png"
+type = "image"
+title = "abstract AI data visualization"
