@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   Bot,
   MessageSquare,
@@ -13,7 +13,6 @@ import {
   Signal,
   ShoppingCart,
   Map,
-  CheckCircle2,
   Phone,
   Mail,
   MapPin,
@@ -24,7 +23,9 @@ import {
   ShieldCheck,
   TrendingDown,
   Quote,
-  Languages
+  Languages,
+  Menu,
+  X
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -254,11 +255,17 @@ function smoothScroll(id: string) {
 
 export default function Home() {
   const [lang, setLang] = useState<Lang>('ar');
+  const [mobileOpen, setMobileOpen] = useState(false);
   const t = T[lang];
   const isRtl = lang === 'ar';
 
   const toggleLang = useCallback(() => {
     setLang(prev => prev === 'ar' ? 'en' : 'ar');
+  }, []);
+
+  const handleNavClick = useCallback((id: string) => {
+    smoothScroll(id);
+    setMobileOpen(false);
   }, []);
 
   return (
@@ -269,6 +276,7 @@ export default function Home() {
       {/* Navigation */}
       <nav className="fixed top-0 left-0 right-0 z-50 border-b border-white/5 bg-background/80 backdrop-blur-md">
         <div className="container mx-auto px-6 h-20 flex items-center justify-between">
+          {/* Logo */}
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded bg-primary flex items-center justify-center">
               <Cpu className="text-primary-foreground w-5 h-5" />
@@ -278,25 +286,27 @@ export default function Home() {
             </span>
           </div>
 
+          {/* Desktop Links */}
           <div className="hidden md:flex items-center gap-8 text-sm font-medium text-muted-foreground">
-            <button onClick={() => smoothScroll('services')} className="hover:text-primary transition-colors cursor-pointer bg-transparent border-none">
+            <button onClick={() => handleNavClick('services')} className="hover:text-primary transition-colors cursor-pointer bg-transparent border-none">
               {t.nav.services}
             </button>
-            <button onClick={() => smoothScroll('why-us')} className="hover:text-primary transition-colors cursor-pointer bg-transparent border-none">
+            <button onClick={() => handleNavClick('why-us')} className="hover:text-primary transition-colors cursor-pointer bg-transparent border-none">
               {t.nav.whyUs}
             </button>
-            <button onClick={() => smoothScroll('industries')} className="hover:text-primary transition-colors cursor-pointer bg-transparent border-none">
+            <button onClick={() => handleNavClick('industries')} className="hover:text-primary transition-colors cursor-pointer bg-transparent border-none">
               {t.nav.industries}
             </button>
-            <button onClick={() => smoothScroll('process')} className="hover:text-primary transition-colors cursor-pointer bg-transparent border-none">
+            <button onClick={() => handleNavClick('process')} className="hover:text-primary transition-colors cursor-pointer bg-transparent border-none">
               {t.nav.process}
             </button>
-            <button onClick={() => smoothScroll('contact')} className="hover:text-primary transition-colors cursor-pointer bg-transparent border-none">
+            <button onClick={() => handleNavClick('contact')} className="hover:text-primary transition-colors cursor-pointer bg-transparent border-none">
               {t.nav.contact}
             </button>
           </div>
 
-          <div className="flex items-center gap-3">
+          {/* Desktop Actions */}
+          <div className="hidden md:flex items-center gap-3">
             <button
               onClick={toggleLang}
               data-testid="button-toggle-lang"
@@ -308,13 +318,78 @@ export default function Home() {
             <Button
               variant="default"
               className="font-bold bg-primary text-primary-foreground hover:bg-primary/90"
-              onClick={() => smoothScroll('contact')}
+              onClick={() => handleNavClick('contact')}
               data-testid="button-nav-cta"
             >
               {t.nav.cta}
             </Button>
           </div>
+
+          {/* Mobile Actions */}
+          <div className="flex md:hidden items-center gap-2">
+            <button
+              onClick={toggleLang}
+              data-testid="button-toggle-lang-mobile"
+              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-white/10 text-xs font-medium text-muted-foreground hover:text-primary hover:border-primary/40 transition-all bg-transparent cursor-pointer"
+            >
+              <Languages className="w-3.5 h-3.5" />
+              {lang === 'ar' ? 'EN' : 'عربي'}
+            </button>
+            <button
+              onClick={() => setMobileOpen(prev => !prev)}
+              data-testid="button-hamburger"
+              className="w-10 h-10 rounded-lg border border-white/10 flex items-center justify-center text-white hover:border-primary/40 hover:text-primary transition-all bg-transparent cursor-pointer"
+              aria-label="Toggle menu"
+            >
+              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
         </div>
+
+        {/* Mobile Dropdown Menu */}
+        <AnimatePresence>
+          {mobileOpen && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.25, ease: 'easeInOut' }}
+              className="md:hidden overflow-hidden border-t border-white/5 bg-background/95 backdrop-blur-xl"
+              data-testid="mobile-menu"
+            >
+              <div className="container mx-auto px-6 py-4 flex flex-col gap-1">
+                {[
+                  { id: 'services', label: t.nav.services },
+                  { id: 'why-us', label: t.nav.whyUs },
+                  { id: 'industries', label: t.nav.industries },
+                  { id: 'process', label: t.nav.process },
+                  { id: 'contact', label: t.nav.contact },
+                ].map((item, i) => (
+                  <motion.button
+                    key={item.id}
+                    initial={{ opacity: 0, x: isRtl ? 16 : -16 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: i * 0.05 }}
+                    onClick={() => handleNavClick(item.id)}
+                    className="w-full text-start px-4 py-3 rounded-xl text-base font-medium text-muted-foreground hover:text-primary hover:bg-white/[0.04] transition-all bg-transparent border-none cursor-pointer"
+                    data-testid={`mobile-nav-${item.id}`}
+                  >
+                    {item.label}
+                  </motion.button>
+                ))}
+                <div className="pt-2 border-t border-white/5 mt-2">
+                  <Button
+                    className="w-full h-12 font-bold bg-primary text-primary-foreground hover:bg-primary/90"
+                    onClick={() => handleNavClick('contact')}
+                    data-testid="button-mobile-cta"
+                  >
+                    {t.nav.cta}
+                  </Button>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </nav>
 
       {/* Hero Section */}
